@@ -1,0 +1,119 @@
+ def split_base_p(n, p):
+    p2 = p * p
+    n %= p2
+    return n % p, (n // p) % p
+
+
+def paper_even_from_digits(Xm0, Xm1, Zm0, Zm1, A, B, p):
+    p2 = p * p
+
+    Xk_full = (
+        (Xm0*Xm0 + (p-1)*A*Zm0*Zm0)**2
+        + 8*B*(p-1)*Xm0*(Zm0**3)
+        + (
+            2*(Xm0*Xm0 + (p-1)*A*Zm0*Zm0)
+            * (2*Xm0*Xm1 + A*(p-1)*(Zm0*Zm0 + 2*Zm0*Zm1))
+            + 8*B*(p-1)*(Xm0*(Zm0**3) + Xm1*(Zm0**3) + 3*(Zm0**2)*Zm1*Xm0)
+        ) * p
+    ) % p2
+
+    Zk_full = (
+        4*Zm0*(Xm0**3 + A*Xm0*(Zm0**2) + B*(Zm0**3))
+        + (
+            4*Zm0*(3*(Xm0**2)*Xm1 + A*(Zm0**2)*Xm1 + 2*A*Xm0*Zm0*Zm1 + 3*B*(Zm0**2)*Zm1)
+            + 4*Zm1*(Xm0**3 + A*Xm0*(Zm0**2) + B*(Zm0**3))
+        ) * p
+    ) % p2
+
+    return split_base_p(Xk_full, p), split_base_p(Zk_full, p), Xk_full, Zk_full
+
+
+def paper_odd_from_digits(Xm0, Xm1, Xmp0, Xmp1,
+                          Zm0, Zm1, Zmp0, Zmp1,
+                          C0, C1, A, B, p):
+    p2 = p * p
+
+    termA = (Xm0*Zmp0 + Xmp0*Zm0) % p2
+    base = (Xm0*Xmp0 + (p-1)*A*Zm0*Zmp0) % p2
+
+    Xk_full = (
+        (4*B*(p-1)*termA*Zm0*Zmp0 + (base*base) % p2)
+        + (
+            4*B*(p-1)*(
+                termA*(Zm0*Zmp1 + Zm1*Zmp0)
+                + Zm0*Zmp0*(Xm0*Zmp1 + Xm1*Zmp0 + Xmp0*Zm1 + Xmp1*Zm0)
+            )
+            + 4*B*(p-1)*termA*Zm0*Zmp0
+            + 2*base*(Xm0*Xmp1 + Xm1*Xmp0 + A*(p-1)*(Zm0*Zmp1 + Zm1*Zmp0 + Zm0*Zmp0))
+        ) * p
+    ) % p2
+
+    baseZ = (Xm0*Zmp0 + (p-1)*Xmp0*Zm0) % p2
+    Zk_full = (
+        (C0 * ((baseZ*baseZ) % p2))
+        + (
+            C1 * ((baseZ*baseZ) % p2)
+            + 2*C0*baseZ*(Xm0*Zmp1 + Xm1*Zmp0 + (p-1)*(Xmp0*Zm1 + Xmp1*Zm0 + Xmp0*Zm0))
+        ) * p
+    ) % p2
+
+    return split_base_p(Xk_full, p), split_base_p(Zk_full, p), Xk_full, Zk_full
+
+
+# -------------------------
+# Interactive input section
+# -------------------------
+
+def get_int(name):
+    return int(input(f"Enter {name}: "))
+
+
+def main():
+    print("Choose mode:")
+    print("1 → Even case")
+    print("2 → Odd case")
+    choice = input("Enter choice (1/2): ").strip()
+
+    p = get_int("p")
+    A = get_int("A")
+    B = get_int("B")
+
+    if choice == "1":
+        Xm0 = get_int("Xm0")
+        Xm1 = get_int("Xm1")
+        Zm0 = get_int("Zm0")
+        Zm1 = get_int("Zm1")
+
+        result = paper_even_from_digits(Xm0, Xm1, Zm0, Zm1, A, B, p)
+
+    elif choice == "2":
+        Xm0  = get_int("Xm0")
+        Xm1  = get_int("Xm1")
+        Xmp0 = get_int("Xmp0")
+        Xmp1 = get_int("Xmp1")
+        Zm0  = get_int("Zm0")
+        Zm1  = get_int("Zm1")
+        Zmp0 = get_int("Zmp0")
+        Zmp1 = get_int("Zmp1")
+        C0   = get_int("C0")
+        C1   = get_int("C1")
+
+        result = paper_odd_from_digits(
+            Xm0, Xm1, Xmp0, Xmp1,
+            Zm0, Zm1, Zmp0, Zmp1,
+            C0, C1, A, B, p
+        )
+
+    else:
+        print("Invalid choice.")
+        return
+
+    print("\nResult:")
+    print("Xk split digits:", result[0])
+    print("Zk split digits:", result[1])
+    print("Xk_full:", result[2])
+    print("Zk_full:", result[3])
+
+
+if __name__ == "__main__":
+    main()
